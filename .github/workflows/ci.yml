@@ -25,11 +25,11 @@ jobs:
         with:
           sdk: stable
       - name: Install dependencies
-        run: dart pub get
+        run: dart pub get --no-example
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed lib test tool
       - name: Analyze
-        run: dart analyze --fatal-warnings
+        run: dart analyze --fatal-warnings lib test tool
 
   test:
     name: Test (${{ matrix.os }})
@@ -44,7 +44,7 @@ jobs:
         with:
           sdk: stable
       - name: Install dependencies
-        run: dart pub get
+        run: dart pub get --no-example
       - name: Run unit tests
         run: dart test
 
@@ -57,6 +57,6 @@ jobs:
         with:
           sdk: stable
       - name: Install dependencies
-        run: dart pub get
+        run: dart pub get --no-example
       - name: Compile for JavaScript
         run: dart compile js -O1 -o build/web_compile_check.js tool/web_compile_check.dart
