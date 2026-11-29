@@ -1,17 +1,12 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:whatsapp/whatsapp.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'settings_page.dart';
 import 'business_page.dart';
 
-void main() async {
-  //rename .env.example to .env and add your credentials
-  await dotenv.load(fileName: ".env");
+void main() {
+  // Add your credentials on the Settings tab.
   runApp(const MyApp());
 }
 
@@ -35,13 +30,9 @@ class _MyAppState extends State<MyApp> {
 
   Future<void> _loadCredentials() async {
     try {
-      await dotenv.load(fileName: ".env");
       final prefs = await SharedPreferences.getInstance();
-      final accessToken =
-          prefs.getString('access_token') ?? dotenv.env['ACCESS_TOKEN'] ?? '';
-      final fromNumberId = prefs.getString('phone_number_id') ??
-          dotenv.env['PHONE_NUMBER_ID'] ??
-          '';
+      final accessToken = prefs.getString('access_token') ?? '';
+      final fromNumberId = prefs.getString('phone_number_id') ?? '';
       whatsapp = WhatsApp(accessToken, fromNumberId);
       setState(() {
         isLoading = false;
@@ -127,9 +118,7 @@ class WhatsAppTestPage extends StatefulWidget {
 }
 
 class _WhatsAppTestPageState extends State<WhatsAppTestPage> {
-  final TextEditingController _phoneController = TextEditingController(
-    text: dotenv.env['RECEIPT_NUMBER'],
-  );
+  final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _messageController = TextEditingController(
     text: 'Hello from WhatsApp package test!',
   );
@@ -317,20 +306,12 @@ class _WhatsAppTestPageState extends State<WhatsAppTestPage> {
             );
             if (result != null) {
               await _onLoading(true);
-              var uploadResponse;
-              if (!kIsWeb) {
-                uploadResponse = await widget.whatsapp.uploadMediaFile(
-                  file: File(result.files.first.path!),
-                  fileType: widget.whatsapp
-                      .getAutoFileType(filePath: result.files.first.path!),
-                );
-              } else {
-                uploadResponse = await widget.whatsapp.uploadMediaFile(
-                  file: result.files.first.bytes!,
-                  fileType: widget.whatsapp
-                      .getAutoFileType(filePath: result.files.first.name),
-                );
-              }
+              final picked = result.files.first;
+              final uploadResponse = await widget.whatsapp.uploadMediaFile(
+                // Paths are available on native platforms; bytes on the web.
+                file: picked.path ?? picked.bytes!,
+                fileType: widget.whatsapp.getAutoFileType(filePath: picked.name),
+              );
               final mediaId = uploadResponse.getMediaId();
               _mediaIdController.text = mediaId;
               await widget.whatsapp.sendImageById(

@@ -6,9 +6,6 @@ class WhatsAppResumableUploadResponse extends WhatsAppBaseResponse {
   final int _fileOffset;
 
   /// Creates a [WhatsAppResumableUploadResponse] instance.
-  ///
-  /// This constructor is used to initialize the response object with the
-  /// id, h and file offset, as well as the complete API response.
   WhatsAppResumableUploadResponse({
     required String id,
     required String h,
@@ -19,49 +16,38 @@ class WhatsAppResumableUploadResponse extends WhatsAppBaseResponse {
         _fileOffset = fileOffset,
         super(fullResponse);
 
-  /// Factory constructor to create a [WhatsAppResumableUploadResponse] from a JSON map.
-  ///
-  /// It parses the JSON received from the WhatsApp API, extracting the
-  /// id, h and file offset, as well as the complete API response.
+  /// Factory constructor to create a [WhatsAppResumableUploadResponse] from a
+  /// JSON map.
   factory WhatsAppResumableUploadResponse.fromJson(Map<String, dynamic> json) {
-    final String id = json['id'] ?? '';
-    final String h = json['h'] ?? '';
-    final int fileOffset = json['file_offset'] ?? 0;
-
-    final Map<String, dynamic> fullResponse = json;
+    final rawOffset = json['file_offset'];
+    final fileOffset = rawOffset is num
+        ? rawOffset.toInt()
+        : int.tryParse(rawOffset?.toString() ?? '') ?? 0;
 
     return WhatsAppResumableUploadResponse(
-      id: id,
-      h: h,
+      id: json['id']?.toString() ?? '',
+      h: json['h']?.toString() ?? '',
       fileOffset: fileOffset,
-      fullResponse: fullResponse,
+      fullResponse: json,
     );
   }
 
-  /// Gets the Resumable Upload ID.
-  ///
-  /// This ID is used to identify the upload session.
+  /// Gets the resumable upload ID.
   String getId() {
     return _id;
   }
 
-  /// Gets the Resumable Upload Hash (h).
-  ///
-  /// This hash is used for verifying the integrity of the uploaded file.
+  /// Gets the resumable upload hash (`h`).
   String getH() {
     return _h;
   }
 
-  /// Gets the current file offset (file size in bytes).
-  ///
-  /// This offset is used to track the progress of the upload.
+  /// Gets the current file offset in bytes.
   int getFileOffset() {
     return _fileOffset;
   }
 
-  /// Checks if the message was successfully sent.
-  ///
-  /// Success is determined by the presence of both a contact ID and a message ID.
+  /// Checks if the operation was successful.
   @override
   bool isSuccess() {
     return _id.isNotEmpty || _h.isNotEmpty;

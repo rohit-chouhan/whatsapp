@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:whatsapp/whatsapp.dart';
 
@@ -99,43 +96,13 @@ class _BusinessPageState extends State<BusinessPage> {
           await FilePicker.platform.pickFiles(type: FileType.image);
 
       if (result != null) {
-        if (!kIsWeb) {
-          uploadResponse = await widget.whatsapp.createUploadResumableFile(
-              fileLength: result.files.first.size,
-              file: File(result.files.first.path!),
-              fileType: widget.whatsapp
-                  .getAutoFileType(filePath: result.files.first.path!),
-              fileName: result.files.first.name);
-        } else {
-          // Web implementation - Note: Direct uploads from web browsers are blocked by CORS
-          final bytes = result.files.first.bytes;
-          if (bytes != null) {
-            try {
-              uploadResponse = await widget.whatsapp.createUploadResumableFile(
-                fileLength: bytes.length,
-                file: bytes, // Pass bytes directly for web
-                fileType: widget.whatsapp
-                    .getAutoFileType(filePath: result.files.first.name),
-                fileName: result.files.first.name,
-              );
-            } catch (e) {
-              if (e.toString().contains('Failed to fetch') ||
-                  e.toString().contains('CORS')) {
-                _showSnackBar(
-                    'Web uploads are not supported due to CORS restrictions. Use a backend proxy for web applications.',
-                    Colors.red);
-                await _onLoading(false);
-                return;
-              } else {
-                rethrow;
-              }
-            }
-          } else {
-            _showSnackBar('Unable to read file bytes on web', Colors.red);
-            await _onLoading(false);
-            return;
-          }
-        }
+        final picked = result.files.first;
+        uploadResponse = await widget.whatsapp.createUploadResumableFile(
+          fileLength: picked.size,
+          file: picked.path ?? picked.bytes!,
+          fileType: widget.whatsapp.getAutoFileType(filePath: picked.name),
+          fileName: picked.name,
+        );
 
         final mediaId = uploadResponse.getH();
 

@@ -1,4 +1,13 @@
-include: package:flutter_lints/flutter.yaml
+include: package:lints/recommended.yaml
 
-# Additional information about this file can be found at
-# https://dart.dev/guides/language/analysis-options
+analyzer:
+  errors:
+    deprecated_member_use: ignore
+    avoid_web_libraries_in_flutter: ignore
+    use_super_parameters: ignore
+
+linter:
+  rules:
+    - avoid_empty_else
+    - avoid_print
+    - unawaited_futures

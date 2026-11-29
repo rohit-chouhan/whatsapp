@@ -1,31 +1,17 @@
 name: whatsapp
-description: A Flutter package for integrating with the WhatsApp Business API. Send messages, products, media, and locations directly from your Flutter app.
-version: 4.0.1
+description: A pure Dart package for the WhatsApp Business Cloud API. Send messages, media, templates, interactive content, manage profiles and verify webhooks from any Dart or Flutter platform.
+version: 4.2.0
 homepage: https://rohitchouhan.com
 repository: https://github.com/rohit-chouhan/whatsapp
+issue_tracker: https://github.com/rohit-chouhan/whatsapp/issues
+documentation: https://whatsapp-flutter.github.io
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
-  flutter: ">=3.0.0"
-
-dependencies:
-  flutter:
-    sdk: flutter
-  http: ^1.2.2
-  http_parser: ^4.0.2
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^6.0.0
-  mockito: ^5.4.4
-  build_runner: ^2.4.8
-  flutter_dotenv: ^6.0.0
-
-flutter:
-  assets:
-    - .env
-    - img/logo.webp
+  lints: ^6.0.0
+  test: ^1.25.0
 
 screenshots:
   - description: "WhatsApp Business"

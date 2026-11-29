@@ -100,6 +100,77 @@ class WhatsApp {
   ResumableService get _getResumableService => _resumableService ??=
       ResumableService(_accessToken, _fromNumberId, _request);
 
+  /// The request helper used by this client.
+  ///
+  /// Useful for advanced configuration, custom transports and tests.
+  Request get request => _request;
+
+  /// Service for text messages and WhatsApp links.
+  TextService get textService => _getTextService;
+
+  /// Service for image messages.
+  ImageService get imageService => _getImageService;
+
+  /// Service for audio messages.
+  AudioService get audioService => _getAudioService;
+
+  /// Service for document messages.
+  DocumentService get documentService => _getDocumentService;
+
+  /// Service for video messages.
+  VideoService get videoService => _getVideoService;
+
+  /// Service for sticker messages.
+  StickerService get stickerService => _getStickerService;
+
+  /// Service for reactions.
+  ReactionService get reactionService => _getReactionService;
+
+  /// Service for locations and location requests.
+  LocationService get locationService => _getLocationService;
+
+  /// Service for interactive messages.
+  InteractiveService get interactiveService => _getInteractiveService;
+
+  /// Service for contact messages.
+  ContactService get contactService => _getContactService;
+
+  /// Service for media upload, retrieval and deletion.
+  MediaService get mediaService => _getMediaService;
+
+  /// Service for account operations such as blocking users.
+  AccountService get accountService => _getAccountService;
+
+  /// Service for the business profile.
+  BusinessService get businessService => _getBusinessService;
+
+  /// Service for phone number verification details.
+  PhoneService get phoneService => _getPhoneService;
+
+  /// Service for phone number registration and two-step verification.
+  RegistrationService get registrationService => _getRegistrationService;
+
+  /// Service for reply messages.
+  ReplyService get replyService => _getReplyService;
+
+  /// Service for templates.
+  TemplateService get templateService => _getTemplateService;
+
+  /// Service for custom API requests.
+  CustomService get customService => _getCustomService;
+
+  /// Service for Flow messages.
+  FlowService get flowService => _getFlowService;
+
+  /// Service for catalog and product messages.
+  CatalogService get catalogService => _getCatalogService;
+
+  /// Service for read receipts and typing indicators.
+  StatusService get statusService => _getStatusService;
+
+  /// Service for resumable uploads.
+  ResumableService get resumableService => _getResumableService;
+
   /// Send a message to the specified phone number
   /// [phoneNumber] The phone number with country code to which the message will be sent
   /// [text] The text message to be sent
@@ -416,6 +487,21 @@ class WhatsApp {
     return await _getMediaService.deleteMedia(mediaId);
   }
 
+  /// Download media bytes from a media URL returned by [getMedia].
+  ///
+  /// Media URLs expire after five minutes. Request a fresh URL if the download
+  /// fails with HTTP 404.
+  Future<WhatsAppMediaDownloadResponse> downloadMedia(
+      {required String mediaUrl}) async {
+    return await _getMediaService.downloadMedia(mediaUrl);
+  }
+
+  /// Retrieve a fresh media URL for [mediaId] and download its content.
+  Future<WhatsAppMediaDownloadResponse> downloadMediaById(
+      {required String mediaId}) async {
+    return await _getMediaService.downloadMediaById(mediaId);
+  }
+
   /// Register the number for use with Cloud API after you have performed your backup.
   /// [digitsPinCode] The digits PIN for the number
   /// [password] The password for the number
@@ -437,6 +523,15 @@ class WhatsApp {
   Future<WhatsAppBusinessAccountResponse> getBusinessProfile(
       {List<String>? scope}) async {
     return await _getBusinessService.getBusinessProfile(scope);
+  }
+
+  /// Get the business phone number details used by this client.
+  ///
+  /// [fields] can limit the response fields. The endpoint is
+  /// `GET /{phone-number-id}`.
+  Future<WhatsAppPhoneNumberResponse> getPhoneNumber(
+      {List<String>? fields}) async {
+    return await _getPhoneService.getPhoneNumber(fields: fields);
   }
 
   /// Update business profile details
@@ -529,6 +624,25 @@ class WhatsApp {
       List<Map<String, dynamic>>? placeholder}) async {
     return await _getTemplateService.sendTemplate(
         phoneNumber, template, language, placeholder);
+  }
+
+  /// Send a template message with full control over the `components` array.
+  ///
+  /// Use this for media headers, named body parameters, URL/quick-reply
+  /// buttons and carousels. See [TemplateService.sendTemplateMessage] for an
+  /// example payload.
+  Future<WhatsAppResponse> sendTemplateMessage({
+    required String phoneNumber,
+    required String template,
+    required String language,
+    List<Map<String, dynamic>>? components,
+  }) async {
+    return await _getTemplateService.sendTemplateMessage(
+      phoneNumber: phoneNumber,
+      template: template,
+      language: language,
+      components: components,
+    );
   }
 
   /// Set Two Step Verification for phone number registration

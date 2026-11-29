@@ -12,7 +12,7 @@ class StatusService extends BaseService {
     };
 
     var url = '$fromNumberId/messages';
-    
+
     return executeApiCall(
       () => request.postWithResponse(url, headers, body),
       (json) => WhatsAppSuccessResponse.fromJson(json),
@@ -28,7 +28,7 @@ class StatusService extends BaseService {
     };
 
     var url = '$fromNumberId/messages';
-    
+
     return executeApiCall(
       () => request.postWithResponse(url, headers, body),
       (json) => WhatsAppSuccessResponse.fromJson(json),

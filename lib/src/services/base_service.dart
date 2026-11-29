@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 import 'package:whatsapp/src/utils/exception.dart';
+import 'package:whatsapp/src/utils/http/http.dart';
 import 'package:whatsapp/src/utils/request.dart';
 
 /// Base class for all WhatsApp service classes providing common functionality.
@@ -25,51 +25,85 @@ abstract class BaseService {
   /// Common headers for WhatsApp API requests.
   Map<String, String> get headers => {
         'Content-Type': 'application/json',
+        'Accept': 'application/json',
         'Authorization': 'Bearer $accessToken',
       };
 
-  /// Common error handling for API responses.
+  /// Parses a successful response and throws for HTTP errors.
   T handleResponse<T>(
-    http.Response response,
+    WhatsAppHttpResponse response,
     T Function(Map<String, dynamic>) successParser,
   ) {
-    if (response.statusCode == 200) {
-      final Map<String, dynamic> responseBody = jsonDecode(response.body);
-      return successParser(responseBody);
-    } else {
+    if (!response.isSuccess) {
       throw WhatsAppException.fromResponse(response);
     }
+
+    final body = response.body.trim();
+    if (body.isEmpty) {
+      throw JsonFormatException(
+        'The API returned an empty response body (HTTP ${response.statusCode}).',
+      );
+    }
+
+    final dynamic decoded;
+    try {
+      decoded = jsonDecode(body);
+    } on FormatException catch (exception) {
+      throw JsonFormatException('Failed to parse JSON response: $exception');
+    }
+
+    if (decoded is! Map<String, dynamic>) {
+      throw const JsonFormatException(
+        'Expected the API response to be a JSON object.',
+      );
+    }
+    return successParser(decoded);
   }
 
-  /// Common exception handling wrapper for API calls.
+  /// Executes an API call and maps transport and parsing errors.
   Future<T> executeApiCall<T>(
-    Future<http.Response> Function() apiCall,
+    Future<WhatsAppHttpResponse> Function() apiCall,
     T Function(Map<String, dynamic>) successParser,
   ) async {
+    late final T parsed;
     try {
       final response = await apiCall();
-      return handleResponse(response, successParser);
-    } on FormatException catch (e) {
-      throw JsonFormatException('Failed to parse JSON response: $e');
-    } on http.ClientException catch (e) {
-      throw NetworkException('Network error: $e');
+      parsed = handleResponse(response, successParser);
+    } on HttpTransportException catch (exception) {
+      throw NetworkException(exception.message, exception.cause);
+    } on NetworkException {
+      rethrow;
+    } on JsonFormatException {
+      rethrow;
     } on WhatsAppException {
       rethrow;
-    } catch (e) {
-      throw WhatsAppException('An unexpected error occurred: $e');
+    } on FormatException catch (exception) {
+      throw JsonFormatException('Failed to parse JSON response: $exception');
+    } catch (exception) {
+      throw WhatsAppException('An unexpected error occurred: $exception');
     }
+    return parsed;
   }
 
-  /// Helper method to create message body with common fields.
+  /// Creates a message body with the common WhatsApp fields.
   Map<String, dynamic> createMessageBody(
     String type,
     String phoneNumber,
     Map<String, dynamic> content,
   ) {
+    final recipient = phoneNumber.trim();
+    if (recipient.isEmpty) {
+      throw ArgumentError.value(
+        phoneNumber,
+        'phoneNumber',
+        'A recipient phone number is required.',
+      );
+    }
+
     return {
       'messaging_product': 'whatsapp',
       'recipient_type': 'individual',
-      'to': phoneNumber,
+      'to': recipient,
       'type': type,
       type: content,
     };

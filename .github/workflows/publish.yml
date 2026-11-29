@@ -1,0 +1,58 @@
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run only (validate without publishing)'
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write # Required for pub.dev OIDC authentication
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to pub.dev
+    environment: pub.dev # Matches the required environment configured on pub.dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test tool
+
+      - name: Analyze
+        run: dart analyze --fatal-warnings
+
+      - name: Run tests
+        run: dart test
+
+      - name: Validate tag matches pubspec version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version="$(grep '^version:' pubspec.yaml | awk '{print $2}')"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match pubspec version ${version}."
+            exit 1
+          fi
+
+      - name: Package dry-run
+        run: dart pub publish --dry-run
+
+      - name: Publish to pub.dev
+        if: ${{ inputs.dry_run != true }}
+        run: dart pub publish --force
+

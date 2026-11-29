@@ -1,7 +1,6 @@
 import 'whatsapp_base_response.dart';
 
 class WhatsAppBusinessAccountResponse extends WhatsAppBaseResponse {
-  // Additional fields from business account response
   final String? _about;
   final String? _address;
   final String? _description;
@@ -28,35 +27,36 @@ class WhatsAppBusinessAccountResponse extends WhatsAppBaseResponse {
         _websites = websites ?? [],
         super(fullResponse);
 
-  /// Factory constructor to create response from JSON
+  /// Factory constructor to create response from JSON.
   factory WhatsAppBusinessAccountResponse.fromJson(Map<String, dynamic> json) {
-    // Pull the first record inside "data" array
-    final data = (json['data'] is List && json['data'].isNotEmpty)
-        ? json['data'][0] as Map<String, dynamic>
-        : {};
+    Map<String, dynamic> data = json;
+
+    final rawData = json['data'];
+    if (rawData is List && rawData.isNotEmpty && rawData.first is Map) {
+      data = Map<String, dynamic>.from(rawData.first as Map);
+    } else if (rawData is Map) {
+      data = Map<String, dynamic>.from(rawData);
+    }
 
     return WhatsAppBusinessAccountResponse(
       fullResponse: json,
-      about: data['about'] as String?,
-      address: data['address'] as String?,
-      description: data['description'] as String?,
-      email: data['email'] as String?,
-      profilePictureUrl: data['profile_picture_url'] as String?,
-      vertical: data['vertical'] as String?,
+      about: data['about']?.toString(),
+      address: data['address']?.toString(),
+      description: data['description']?.toString(),
+      email: data['email']?.toString(),
+      profilePictureUrl: data['profile_picture_url']?.toString(),
+      vertical: data['vertical']?.toString(),
       websites: (data['websites'] as List<dynamic>?)
-              ?.map((e) => e.toString())
+              ?.map((website) => website.toString())
               .toList() ??
           [],
     );
   }
 
   /// Checks if the business account information was retrieved successfully.
-  ///
-  /// Returns `true` if no error is present in the response.
   @override
   bool isSuccess() => getFullResponse()['error'] == null;
 
-  /// New getters for business account fields
   String getAbout() => _about ?? '';
   String getAddress() => _address ?? '';
   String getDescription() => _description ?? '';

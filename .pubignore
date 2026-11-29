@@ -1,0 +1,16 @@
+# Never publish credentials or local-only files.
+.env
+.env.*
+!.env.example
+test/
+example/
+sample_files/
+.github/
+.agents/
+GEMINI.md
+graphify-out/
+build/
+.dart_tool/
+.idea/
+.vscode/
+

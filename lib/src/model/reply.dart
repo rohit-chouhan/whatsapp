@@ -10,18 +10,17 @@ class Reply {
   ///
   /// Returns a map representing the text reply structure.
   Map<String, dynamic> text(String text, {bool? previewUrl}) {
-    Map<String, dynamic> replyObject = {
-      "type": "text",
-      "text": {
-        "body": text,
-      }
+    final textObject = <String, dynamic>{
+      'body': text,
     };
-
     if (previewUrl == true) {
-      replyObject['text']['preview_url'] = true;
+      textObject['preview_url'] = true;
     }
 
-    return replyObject;
+    return {
+      'type': 'text',
+      'text': textObject,
+    };
   }
 
   /// Creates an image reply object using media ID.
@@ -117,6 +116,75 @@ class Reply {
     return {
       "type": "document",
       "document": {"link": documentUrl}
+    };
+  }
+
+  /// Creates a sticker reply object using media ID.
+  Map<String, dynamic> stickerById(String stickerId) {
+    return {
+      'type': 'sticker',
+      'sticker': {'id': stickerId},
+    };
+  }
+
+  /// Creates a sticker reply object using URL.
+  Map<String, dynamic> stickerByUrl(String stickerUrl) {
+    return {
+      'type': 'sticker',
+      'sticker': {'link': stickerUrl},
+    };
+  }
+
+  /// Creates a location reply object.
+  Map<String, dynamic> location(
+    double latitude,
+    double longitude, {
+    String? name,
+    String? address,
+  }) {
+    final location = <String, dynamic>{
+      'latitude': latitude,
+      'longitude': longitude,
+    };
+    if (name != null) {
+      location['name'] = name;
+    }
+    if (address != null) {
+      location['address'] = address;
+    }
+    return {
+      'type': 'location',
+      'location': location,
+    };
+  }
+
+  /// Creates a reaction reply object.
+  Map<String, dynamic> reaction(String messageId, String emoji) {
+    return {
+      'type': 'reaction',
+      'reaction': {
+        'message_id': messageId,
+        'emoji': emoji,
+      },
+    };
+  }
+
+  /// Creates a template reply object.
+  Map<String, dynamic> template(
+    String name,
+    String language, {
+    List<Map<String, dynamic>>? components,
+  }) {
+    final template = <String, dynamic>{
+      'name': name,
+      'language': {'code': language},
+    };
+    if (components != null && components.isNotEmpty) {
+      template['components'] = components;
+    }
+    return {
+      'type': 'template',
+      'template': template,
     };
   }
 }

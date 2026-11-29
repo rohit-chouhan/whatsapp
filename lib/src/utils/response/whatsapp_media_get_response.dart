@@ -8,9 +8,6 @@ class WhatsAppMediaGetResponse extends WhatsAppBaseResponse {
   final int _fileSize;
 
   /// Creates a [WhatsAppMediaGetResponse] instance.
-  ///
-  /// This constructor is used to initialize the response object with the
-  /// media details and the complete API response.
   WhatsAppMediaGetResponse({
     required String id,
     required String url,
@@ -26,30 +23,23 @@ class WhatsAppMediaGetResponse extends WhatsAppBaseResponse {
         super(fullResponse);
 
   /// Factory constructor to create a [WhatsAppMediaGetResponse] from a JSON map.
-  ///
-  /// It parses the JSON received from the WhatsApp API, extracting the
-  /// media information.
   factory WhatsAppMediaGetResponse.fromJson(Map<String, dynamic> json) {
-    final String id = json['id'] ?? '';
-    final String url = json['url'] ?? '';
-    final String mimeType = json['mime_type'] ?? '';
-    final String sha256 = json['sha256'] ?? '';
-    final int fileSize = json['file_size'] ?? 0;
-
-    final Map<String, dynamic> fullResponse = json;
+    final rawSize = json['file_size'];
+    final fileSize = rawSize is num
+        ? rawSize.toInt()
+        : int.tryParse(rawSize?.toString() ?? '') ?? 0;
 
     return WhatsAppMediaGetResponse(
-        id: id,
-        url: url,
-        mimeType: mimeType,
-        sha256: sha256,
-        fileSize: fileSize,
-        fullResponse: fullResponse);
+      id: json['id']?.toString() ?? '',
+      url: json['url']?.toString() ?? '',
+      mimeType: json['mime_type']?.toString() ?? '',
+      sha256: json['sha256']?.toString() ?? '',
+      fileSize: fileSize,
+      fullResponse: json,
+    );
   }
 
-  /// Gets the WhatsApp ID of the uploaded image.
-  ///
-  /// This ID is retrieved from the upload media API response.
+  /// Gets the WhatsApp ID of the media.
   String getMediaId() {
     return _id;
   }
@@ -72,8 +62,6 @@ class WhatsAppMediaGetResponse extends WhatsAppBaseResponse {
   }
 
   /// Checks if the media information was retrieved successfully.
-  ///
-  /// Returns `true` if media information retrieved successfully.
   @override
   bool isSuccess() {
     return _id.isNotEmpty;

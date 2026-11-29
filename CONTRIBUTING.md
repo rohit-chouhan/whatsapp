@@ -23,8 +23,24 @@ git checkout -b feature/add-login
 - Keep commits clear and focused.  
 - Add comments when needed.  
 
-4. **Run tests (if available)**  
-Make sure everything passes before you submit.
+4. **Run the checks**  
+This package is pure Dart with no runtime dependencies. Before submitting, run:
+
+```bash
+dart pub get
+dart format lib test tool
+dart analyze --fatal-warnings
+dart test
+```
+
+Live API tests are opt-in and require a `.env` file (see `.env.example`):
+
+```bash
+RUN_INTEGRATION=true dart test test/integration
+```
+
+Add unit tests under `test/unit/` for every new behavior. Do not make CI depend on
+real WhatsApp credentials.
 
 5. **Submit a pull request (PR)**  
 - Describe the problem and solution.  
@@ -43,9 +59,12 @@ Make sure everything passes before you submit.
 
 ## ✅ Code Style
 
-- Use clear, consistent formatting.  
-- Write meaningful commit messages.  
-- Keep functions small and focused.  
+- Run `dart format` before committing.
+- Write meaningful commit messages.
+- Keep functions small and focused.
+- Keep the package dependency-free at runtime; platform code belongs behind conditional
+  imports in `lib/src/utils/http/`.
+- Keep `README.md`, `CHANGELOG.md`, `GEMINI.md` and the docs site in sync with API changes.  
 
 ---
 

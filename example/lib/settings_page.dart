@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -23,11 +22,9 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      _accessTokenController.text =
-          prefs.getString('access_token') ?? dotenv.env['ACCESS_TOKEN'] ?? '';
-      _phoneNumberIdController.text = prefs.getString('phone_number_id') ??
-          dotenv.env['PHONE_NUMBER_ID'] ??
-          '';
+      _accessTokenController.text = prefs.getString('access_token') ?? '';
+      _phoneNumberIdController.text =
+          prefs.getString('phone_number_id') ?? '';
     });
   }
 
@@ -69,6 +66,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('access_token', _accessTokenController.text);
     await prefs.setString('phone_number_id', _phoneNumberIdController.text);
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
           content: Text('Settings saved'), backgroundColor: Colors.green),

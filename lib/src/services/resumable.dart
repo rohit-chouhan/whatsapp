@@ -11,7 +11,7 @@ class ResumableService extends BaseService {
     if (fileName != null && fileName.isNotEmpty) {
       url += '&file_name=$fileName';
     }
-    
+
     return executeApiCall(
       () => request.postWithResponse(url, headers, {}),
       (json) => WhatsAppResumableUploadResponse.fromJson(json),
